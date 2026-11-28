@@ -1,0 +1,6 @@
+{
+  "name": "QRLoom",
+  "description": "Convert any link into a custom-styled QR code and download it as a high-resolution PNG.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
