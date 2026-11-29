@@ -105,10 +105,13 @@ function ColorField({ id, label, value, disabled, onChange }: ColorFieldProps) {
 
   return (
     <div className={disabled ? 'opacity-50 pointer-events-none' : ''}>
-      <label htmlFor={id} className="block text-xs font-medium text-slate-700 mb-1.5">
+      <label
+        htmlFor={id}
+        className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
+      >
         {label}
       </label>
-      <div className="flex items-center gap-2 border border-slate-200 rounded-lg px-2.5 py-1.5 bg-white focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15">
+      <div className="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 bg-white dark:bg-slate-800/80 focus-within:border-blue-600 focus-within:ring-2 focus-within:ring-blue-600/15">
         <input
           type="color"
           aria-label={`${label} color picker`}
@@ -117,7 +120,7 @@ function ColorField({ id, label, value, disabled, onChange }: ColorFieldProps) {
             setDraft(e.target.value);
             onChange(e.target.value);
           }}
-          className="w-6 h-6 rounded border border-slate-200 cursor-pointer bg-transparent p-0 shrink-0"
+          className="w-6 h-6 rounded border border-slate-200 dark:border-slate-700 cursor-pointer bg-transparent p-0 shrink-0"
         />
         <input
           id={id}
@@ -127,7 +130,7 @@ function ColorField({ id, label, value, disabled, onChange }: ColorFieldProps) {
           onBlur={() => setDraft(value)}
           spellCheck={false}
           maxLength={7}
-          className="w-full text-xs font-mono text-slate-900 bg-transparent focus:outline-none uppercase"
+          className="w-full text-xs font-mono text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none uppercase"
         />
       </div>
     </div>
@@ -250,43 +253,43 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
     config.url.trim().length > 0 && !/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(config.url.trim());
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm dark:shadow-none divide-y divide-slate-200 dark:divide-slate-800">
       {/* 1. Link Destination */}
       <section className="p-6">
         <div className="flex items-center justify-between gap-4 mb-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               1. Destination Link
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Enter any website URL, deep link, or landing page address.
             </p>
           </div>
           <button
             type="button"
             onClick={onReset}
-            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-2 border border-slate-300 rounded-lg bg-white px-3 py-2 focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-600/15 transition-all">
+        <div className="flex items-center gap-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800/80 px-3 py-2 focus-within:border-blue-600 focus-within:ring-3 focus-within:ring-blue-600/15 transition-all">
           <input
             type="url"
             value={config.url}
             onChange={(e) => patch({ url: e.target.value })}
             placeholder="https://your-domain.com/page"
             aria-label="Destination URL"
-            className="w-full text-sm font-mono text-slate-900 bg-transparent focus:outline-none placeholder:text-slate-400"
+            className="w-full text-sm font-mono text-slate-900 dark:text-slate-100 bg-transparent focus:outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500"
           />
           {config.url && (
             <button
               type="button"
               onClick={() => patch({ url: '' })}
               aria-label="Clear URL"
-              className="p-1 text-slate-400 hover:text-slate-700 rounded transition-colors cursor-pointer shrink-0"
+              className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded transition-colors cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -295,7 +298,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
             type="button"
             onClick={handlePaste}
             title="Paste URL from clipboard"
-            className="px-2.5 py-1 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-md flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <ClipboardPaste className="w-3.5 h-3.5" />
             <span>Paste</span>
@@ -304,20 +307,20 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
 
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-slate-500 mr-1">Try:</span>
+            <span className="text-slate-500 dark:text-slate-400 mr-1">Try:</span>
             {SAMPLE_LINKS.map((sample) => (
               <button
                 key={sample.url}
                 type="button"
                 onClick={() => patch({ url: sample.url })}
-                className="px-2 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-2 py-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {sample.label}
               </button>
             ))}
           </div>
           {needsProtocolHint && (
-            <span className="text-slate-500 font-mono">
+            <span className="text-slate-500 dark:text-slate-400 font-mono">
               Encodes as {normalizedPreview}
             </span>
           )}
@@ -327,10 +330,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
       {/* 2. Quick Style Presets */}
       <section className="p-6">
         <div className="mb-3">
-          <h2 className="font-display text-base font-semibold text-slate-900">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
             2. Curated Style Presets
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Apply a balanced geometry and color system in one click, then refine below.
           </p>
         </div>
@@ -353,12 +356,12 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 onClick={() => applyPreset(preset)}
                 className={`text-left p-3 rounded-lg border transition-all cursor-pointer flex items-center gap-2.5 ${
                   isMatch
-                    ? 'border-blue-600 bg-blue-50/50 ring-1 ring-blue-600'
-                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
+                    ? 'border-blue-600 bg-blue-50/50 dark:bg-blue-950/40 ring-1 ring-blue-600'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/60 dark:hover:bg-slate-800'
                 }`}
               >
                 <span
-                  className="w-6 h-6 rounded-md border border-slate-200 shrink-0"
+                  className="w-6 h-6 rounded-md border border-slate-200 dark:border-slate-700 shrink-0"
                   style={{
                     background: preset.config.useGradient
                       ? `linear-gradient(135deg, ${pFg}, ${pGrad})`
@@ -366,10 +369,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   }}
                 />
                 <span className="min-w-0">
-                  <span className="block text-xs font-semibold text-slate-900 truncate">
+                  <span className="block text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">
                     {preset.name}
                   </span>
-                  <span className="block text-[11px] text-slate-500 truncate">
+                  <span className="block text-[11px] text-slate-500 dark:text-slate-400 truncate">
                     {preset.subtitle}
                   </span>
                 </span>
@@ -382,17 +385,17 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
       {/* 3. Pattern & Geometry */}
       <section className="p-6 flex flex-col gap-5">
         <div>
-          <h2 className="font-display text-base font-semibold text-slate-900">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
             3. Pattern & Geometry
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Shape the data modules, corner finder eyes, quiet zone margin, and redundancy.
           </p>
         </div>
 
         {/* Module Shape */}
         <div>
-          <span className="block text-xs font-medium text-slate-700 mb-2">
+          <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
             Data Module Shape
           </span>
           <div className="grid grid-cols-5 gap-1.5">
@@ -403,8 +406,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 onClick={() => patch({ moduleShape: m.id })}
                 className={`py-2.5 px-2 rounded-lg border text-xs font-medium flex flex-col items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   config.moduleShape === m.id
-                    ? 'border-blue-600 bg-blue-50/60 text-blue-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <ModuleShapeGlyph shape={m.id} />
@@ -417,10 +420,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
         {/* Corner Eye Frame & Center */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-2">
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
               Corner Eye Frame
             </span>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
               {EYE_FRAMES.map((eye) => (
                 <button
                   key={eye.id}
@@ -428,8 +431,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   onClick={() => patch({ eyeFrameShape: eye.id })}
                   className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     config.eyeFrameShape === eye.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {eye.label}
@@ -439,10 +442,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-2">
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
               Corner Eye Center
             </span>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
               {EYE_CENTERS.map((center) => (
                 <button
                   key={center.id}
@@ -450,8 +453,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   onClick={() => patch({ eyeCenterShape: center.id })}
                   className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     config.eyeCenterShape === center.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {center.label}
@@ -467,11 +470,11 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
             <div className="flex items-center justify-between mb-2">
               <label
                 htmlFor="quiet-zone-slider"
-                className="text-xs font-medium text-slate-700"
+                className="text-xs font-medium text-slate-700 dark:text-slate-300"
               >
                 Quiet Zone Margin
               </label>
-              <span className="text-xs font-mono tabular-nums text-slate-600">
+              <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {config.quietZone} modules
               </span>
             </div>
@@ -488,10 +491,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
           </div>
 
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-2">
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
               Error Correction Level
             </span>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
               {ECC_OPTIONS.map((ecc) => (
                 <button
                   key={ecc.id}
@@ -500,8 +503,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   title={`${ecc.label} (${ecc.ratio} recovery)`}
                   className={`py-1.5 px-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
                     config.errorCorrection === ecc.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {ecc.id} · {ecc.ratio}
@@ -516,22 +519,22 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
       <section className="p-6 flex flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               4. Colors & Surface
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Use solid ink or directional gradients with solid or transparent PNG backing.
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             <button
               type="button"
               onClick={() => patch({ useGradient: false })}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 !config.useGradient
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               Solid Ink
@@ -541,8 +544,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
               onClick={() => patch({ useGradient: true })}
               className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 config.useGradient
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
               Gradient
@@ -552,7 +555,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
 
         {/* Swatches */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-slate-500 mr-1">Ink swatches:</span>
+          <span className="text-xs text-slate-500 dark:text-slate-400 mr-1">Ink swatches:</span>
           {COLOR_SWATCHES.map((swatch) => (
             <button
               key={swatch}
@@ -561,8 +564,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
               onClick={() => patch({ fgColor: swatch })}
               className={`w-6 h-6 rounded-md border transition-transform cursor-pointer hover:scale-110 ${
                 config.fgColor.toLowerCase() === swatch
-                  ? 'ring-2 ring-blue-600 ring-offset-2 border-slate-400'
-                  : 'border-slate-300'
+                  ? 'ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900 border-slate-400'
+                  : 'border-slate-300 dark:border-slate-700'
               }`}
               style={{ backgroundColor: swatch }}
             />
@@ -598,10 +601,10 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
 
         {config.useGradient && (
           <div>
-            <span className="block text-xs font-medium text-slate-700 mb-2">
+            <span className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">
               Gradient Direction
             </span>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-lg max-w-md">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg max-w-md">
               {GRADIENT_DIRS.map((dir) => (
                 <button
                   key={dir.id}
@@ -609,8 +612,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   onClick={() => patch({ gradientDirection: dir.id })}
                   className={`py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     config.gradientDirection === dir.id
-                      ? 'bg-white text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                   }`}
                 >
                   {dir.label}
@@ -622,22 +625,22 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
 
         {/* Background transparency & custom eye color toggles */}
         <div className="flex flex-wrap items-center gap-6 pt-1">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={config.transparentBg}
               onChange={(e) => patch({ transparentBg: e.target.checked })}
-              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 cursor-pointer"
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-600 cursor-pointer"
             />
             <span>Transparent PNG background</span>
           </label>
 
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
             <input
               type="checkbox"
               checked={config.customEyeColor}
               onChange={(e) => patch({ customEyeColor: e.target.checked })}
-              className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600 cursor-pointer"
+              className="w-4 h-4 rounded border-slate-300 dark:border-slate-600 text-blue-600 focus:ring-blue-600 cursor-pointer"
             />
             <span>Custom corner eye color</span>
           </label>
@@ -659,15 +662,15 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
       <section className="p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               5. Center Logo & Emblem
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Automatically clears center modules behind your brand mark or monogram.
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             {(
               [
                 { id: 'none', label: 'None' },
@@ -682,8 +685,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 onClick={() => handleLogoModeSelect(mode.id)}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   config.logoMode === mode.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {mode.label}
@@ -705,9 +708,9 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center gap-2 transition-colors cursor-pointer"
               >
-                <ImagePlus className="w-4 h-4 text-slate-600" />
+                <ImagePlus className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                 <span>{config.logoDataUrl ? 'Replace logo image' : 'Choose PNG / SVG / JPG'}</span>
               </button>
 
@@ -716,12 +719,12 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                   <img
                     src={config.logoDataUrl}
                     alt="Uploaded center logo"
-                    className="w-9 h-9 rounded-md border border-slate-200 object-contain bg-white p-0.5"
+                    className="w-9 h-9 rounded-md border border-slate-200 dark:border-slate-700 object-contain bg-white p-0.5"
                   />
                   <button
                     type="button"
                     onClick={() => patch({ logoDataUrl: '', logoMode: 'none' })}
-                    className="p-1.5 text-slate-500 hover:text-red-600 rounded-md hover:bg-red-50 transition-colors cursor-pointer"
+                    className="p-1.5 text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-md hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                     aria-label="Remove uploaded logo"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -729,7 +732,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 </div>
               )}
             </div>
-            {uploadError && <p className="text-xs text-red-600">{uploadError}</p>}
+            {uploadError && <p className="text-xs text-red-600 dark:text-red-400">{uploadError}</p>}
           </div>
         )}
 
@@ -742,8 +745,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 onClick={() => patch({ emblemId: emb.id })}
                 className={`py-2 px-1 rounded-lg border flex flex-col items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
                   config.emblemId === emb.id
-                    ? 'border-blue-600 bg-blue-50/60 text-blue-700'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-blue-600 bg-blue-50/60 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 <svg
@@ -768,7 +771,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
           <div className="max-w-xs">
             <label
               htmlFor="monogram-input"
-              className="block text-xs font-medium text-slate-700 mb-1.5"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
             >
               Monogram Characters (1–3 letters)
             </label>
@@ -779,22 +782,22 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
               value={config.monogramText}
               onChange={(e) => patch({ monogramText: e.target.value })}
               placeholder="QR"
-              className="w-full px-3 py-2 text-sm font-display font-bold uppercase tracking-wider border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+              className="w-full px-3 py-2 text-sm font-display font-bold uppercase tracking-wider border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
             />
           </div>
         )}
 
         {config.logoMode !== 'none' && (
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800 items-end">
             <div>
               <div className="flex items-center justify-between mb-2">
                 <label
                   htmlFor="logo-size-slider"
-                  className="text-xs font-medium text-slate-700"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Logo Size
                 </label>
-                <span className="text-xs font-mono tabular-nums text-slate-600">
+                <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
                   {Math.round(config.logoSizeRatio * 100)}%
                 </span>
               </div>
@@ -814,11 +817,11 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
               <div className="flex items-center justify-between mb-2">
                 <label
                   htmlFor="logo-pad-slider"
-                  className="text-xs font-medium text-slate-700"
+                  className="text-xs font-medium text-slate-700 dark:text-slate-300"
                 >
                   Knockout Margin
                 </label>
-                <span className="text-xs font-mono tabular-nums text-slate-600">
+                <span className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
                   {config.logoPadding} px
                 </span>
               </div>
@@ -842,12 +845,12 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 disabled={config.logoBgTransparent}
                 onChange={(hex) => patch({ logoBgColor: hex })}
               />
-              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 mt-1.5 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400 mt-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={config.logoBgTransparent}
                   onChange={(e) => patch({ logoBgTransparent: e.target.checked })}
-                  className="w-3.5 h-3.5 rounded border-slate-300 text-blue-600 cursor-pointer"
+                  className="w-3.5 h-3.5 rounded border-slate-300 dark:border-slate-600 text-blue-600 cursor-pointer"
                 />
                 <span>Transparent badge</span>
               </label>
@@ -860,15 +863,15 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
       <section className="p-6 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-base font-semibold text-slate-900">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
               6. Frame & Callout Label
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               Optional outer frame and action text baked directly into the exported PNG.
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             {FRAME_STYLES.map((f) => (
               <button
                 key={f.id}
@@ -876,8 +879,8 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 onClick={() => patch({ frameStyle: f.id })}
                 className={`px-3 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   config.frameStyle === f.id
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
                 {f.label}
@@ -891,7 +894,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
             <div>
               <label
                 htmlFor="frame-caption"
-                className="block text-xs font-medium text-slate-700 mb-1.5"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5"
               >
                 Caption Text
               </label>
@@ -902,7 +905,7 @@ export function CustomizerPanel({ config, onChange, onReset }: CustomizerPanelPr
                 value={config.frameCaption}
                 onChange={(e) => patch({ frameCaption: e.target.value })}
                 placeholder="Scan to open link"
-                className="w-full px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
+                className="w-full px-3 py-2 text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 rounded-lg focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
 

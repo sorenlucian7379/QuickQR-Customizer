@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { BrandMark } from './components/BrandMark';
 import { CustomizerPanel } from './components/CustomizerPanel';
+import { Footer, FooterNavTarget } from './components/Footer';
+import { HomeSections } from './components/HomeSections';
+import {
+  AboutPage,
+  ContactPage,
+  DisclaimerPage,
+  PrivacyPolicyPage,
+  TermsPage,
+} from './components/InfoPages';
 import { QrPreviewStage } from './components/QrPreviewStage';
 import { SavedCodesView } from './components/SavedCodesView';
 import { ScanGuideView } from './components/ScanGuideView';
@@ -10,9 +20,11 @@ import { QrDesignConfig, SavedQrItem } from './types/qr';
 import { normalizeUrlInput, suggestFilename } from './utils/color';
 import { exportQrPngBlob } from './utils/qrRenderer';
 
-type ActiveTab = 'designer' | 'templates' | 'saved' | 'guide';
+type PageRoute = 'home' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer';
+type WorkspaceTab = 'designer' | 'templates' | 'saved' | 'guide';
 
 const STORAGE_KEY = 'qrloom_saved_designs_v1';
+const THEME_STORAGE_KEY = 'qrloom_theme';
 
 function loadSavedItems(): SavedQrItem[] {
   try {
@@ -25,8 +37,37 @@ function loadSavedItems(): SavedQrItem[] {
   }
 }
 
+function getInitialTheme(): boolean {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark') return true;
+    if (saved === 'light') return false;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  } catch {
+    return false;
+  }
+}
+
+function parseRouteFromHash(): PageRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (
+    hash === 'about' ||
+    hash === 'contact' ||
+    hash === 'privacy' ||
+    hash === 'terms' ||
+    hash === 'disclaimer'
+  ) {
+    return hash;
+  }
+  return 'home';
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('designer');
+  const [page, setPage] = useState<PageRoute>(() => parseRouteFromHash());
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('designer');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isDark, setIsDark] = useState<boolean>(() => getInitialTheme());
+
   const [config, setConfig] = useState<QrDesignConfig>(DEFAULT_QR_CONFIG);
   const [resolutionPx, setResolutionPx] = useState<number>(2048);
   const [filename, setFilename] = useState<string>(() =>
@@ -38,12 +79,62 @@ export default function App() {
   const [headerExporting, setHeaderExporting] = useState<boolean>(false);
 
   useEffect(() => {
+    const root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [isDark]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = parseRouteFromHash();
+      setPage(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(savedItems));
     } catch {
       // Ignore storage quota errors cleanly
     }
   }, [savedItems]);
+
+  const navigateTo = (target: FooterNavTarget) => {
+    setMobileMenuOpen(false);
+    if (target === 'how-it-works' || target === 'faq') {
+      setPage('home');
+      setWorkspaceTab('designer');
+      window.history.replaceState(null, '', '#/');
+      setTimeout(() => {
+        const el = document.getElementById(target);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+      return;
+    }
+
+    setPage(target);
+    window.location.hash = target === 'home' ? '#/' : `#/${target}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackToTool = () => {
+    setPage('home');
+    setWorkspaceTab('designer');
+    window.location.hash = '#/';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleConfigChange = (updater: (prev: QrDesignConfig) => QrDesignConfig) => {
     setConfig((prev) => {
@@ -65,7 +156,8 @@ export default function App() {
     setConfig(nextConfig);
     setFilename(suggestFilename(nextConfig.url));
     setFilenameEdited(false);
-    setActiveTab('designer');
+    setPage('home');
+    setWorkspaceTab('designer');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -81,9 +173,10 @@ export default function App() {
 
     const entry: SavedQrItem = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: config.frameCaption.trim() && config.frameStyle !== 'none'
-        ? `${title} — ${config.frameCaption.trim()}`
-        : title,
+      name:
+        config.frameCaption.trim() && config.frameStyle !== 'none'
+          ? `${title} — ${config.frameCaption.trim()}`
+          : title,
       createdAt: new Date().toISOString(),
       config: { ...config },
     };
@@ -116,169 +209,285 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      {/* Three-Zone Top Bar */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
+      {/* Sticky Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+          {/* Brand Logo + Name */}
           <button
             type="button"
-            onClick={() => setActiveTab('designer')}
-            className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 rounded"
+            onClick={() => navigateTo('home')}
+            className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600 rounded"
           >
-            QRLoom
+            <BrandMark className="w-7 h-7" />
+            <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              QRLoom
+            </span>
           </button>
 
-          {/* Zone 2: Concise single-line navigation links */}
+          {/* Desktop Primary Navigation */}
           <nav
             aria-label="Primary"
-            className="flex items-center gap-5 sm:gap-7 text-sm font-medium overflow-x-auto"
+            className="hidden md:flex items-center gap-7 text-sm font-medium"
           >
             <button
               type="button"
-              onClick={() => setActiveTab('designer')}
+              onClick={() => navigateTo('home')}
               className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'designer'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+                page === 'home'
+                  ? 'border-blue-600 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Designer
+              Home
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('templates')}
+              onClick={() => navigateTo('how-it-works')}
+              className="py-1 border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              How It Works
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('faq')}
+              className="py-1 border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              FAQ
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateTo('about')}
               className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'templates'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+                page === 'about'
+                  ? 'border-blue-600 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Templates
+              About
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab('saved')}
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
-                activeTab === 'saved'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              onClick={() => navigateTo('contact')}
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                page === 'contact'
+                  ? 'border-blue-600 text-slate-900 dark:text-white'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              {savedItems.length > 0 ? `Saved (${savedItems.length})` : 'Saved Codes'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('guide')}
-              className={`hidden sm:inline-block py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeTab === 'guide'
-                  ? 'border-blue-600 text-slate-900'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Scan Guide
+              Contact
             </button>
           </nav>
 
-          {/* Zone 3: Single primary action */}
-          <div className="shrink-0">
+          {/* Right Controls: Theme Toggle + Primary Action + Mobile Menu */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             <button
               type="button"
               onClick={handleHeaderDownload}
               disabled={headerExporting}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-slate-300 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:bg-blue-800 disabled:bg-slate-300 dark:disabled:bg-slate-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>{headerExporting ? 'Exporting...' : 'Download PNG'}</span>
+              <span className="hidden sm:inline">
+                {headerExporting ? 'Exporting...' : 'Download PNG'}
+              </span>
+              <span className="sm:hidden">PNG</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden w-10 h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Menu */}
+        {mobileMenuOpen && (
+          <nav
+            aria-label="Mobile navigation"
+            className="md:hidden border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex flex-col gap-1"
+          >
+            {(
+              [
+                { id: 'home', label: 'Home' },
+                { id: 'how-it-works', label: 'How It Works' },
+                { id: 'faq', label: 'FAQ' },
+                { id: 'about', label: 'About Us' },
+                { id: 'contact', label: 'Contact Us' },
+              ] as { id: FooterNavTarget; label: string }[]
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigateTo(item.id)}
+                className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-        {activeTab === 'designer' && (
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-4">
-              <div>
-                <h1 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
-                  Link to Custom QR Code
-                </h1>
-                <p className="text-sm text-slate-600 mt-1">
-                  Customize geometry, gradients, center emblems, and frames, then export print-ready PNGs up to 4096px.
-                </p>
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+        {page === 'home' && (
+          <div className="flex flex-col gap-10">
+            {/* Hero & Workspace Toolbar */}
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                <div className="max-w-2xl">
+                  <h1 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
+                    Convert Any Link into a Custom QR Code
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
+                    Customize shapes, gradients, logos, and frames, then export crisp PNGs up to 4096px directly in your browser.
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span>100% Client-Side Privacy</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Zero File Uploads</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Free &amp; Unlimited</span>
+                  </div>
+                </div>
+
+                {/* Workspace Mode Switcher */}
+                <div
+                  className="flex items-center gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-xl w-fit max-w-full overflow-x-auto"
+                  role="tablist"
+                  aria-label="QR Studio Workspace Views"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceTab === 'designer'}
+                    onClick={() => setWorkspaceTab('designer')}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      workspaceTab === 'designer'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    Designer
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceTab === 'templates'}
+                    onClick={() => setWorkspaceTab('templates')}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      workspaceTab === 'templates'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    Templates
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceTab === 'saved'}
+                    onClick={() => setWorkspaceTab('saved')}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums ${
+                      workspaceTab === 'saved'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    {savedItems.length > 0 ? `Saved (${savedItems.length})` : 'Saved Codes'}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={workspaceTab === 'guide'}
+                    onClick={() => setWorkspaceTab('guide')}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      workspaceTab === 'guide'
+                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                    }`}
+                  >
+                    Scan Guide
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7">
-                <CustomizerPanel
-                  config={config}
-                  onChange={handleConfigChange}
-                  onReset={handleReset}
-                />
-              </div>
+            {/* Active Workspace View */}
+            {workspaceTab === 'designer' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7">
+                  <CustomizerPanel
+                    config={config}
+                    onChange={handleConfigChange}
+                    onReset={handleReset}
+                  />
+                </div>
 
-              <div className="lg:col-span-5 lg:sticky lg:top-22">
-                <QrPreviewStage
-                  config={config}
-                  resolutionPx={resolutionPx}
-                  onResolutionChange={setResolutionPx}
-                  filename={filename}
-                  onFilenameChange={(val) => {
-                    setFilenameEdited(true);
-                    setFilename(val);
-                  }}
-                  onSaveToLibrary={handleSaveToLibrary}
-                  justSaved={justSaved}
-                />
+                <div className="lg:col-span-5 lg:sticky lg:top-22">
+                  <QrPreviewStage
+                    config={config}
+                    resolutionPx={resolutionPx}
+                    onResolutionChange={setResolutionPx}
+                    filename={filename}
+                    onFilenameChange={(val) => {
+                      setFilenameEdited(true);
+                      setFilename(val);
+                    }}
+                    onSaveToLibrary={handleSaveToLibrary}
+                    justSaved={justSaved}
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
+            {workspaceTab === 'templates' && (
+              <TemplatesView onApplyTemplate={handleApplyConfig} />
+            )}
+
+            {workspaceTab === 'saved' && (
+              <SavedCodesView
+                items={savedItems}
+                onLoadItem={handleApplyConfig}
+                onDeleteItem={handleDeleteSaved}
+                onGoToDesigner={() => setWorkspaceTab('designer')}
+              />
+            )}
+
+            {workspaceTab === 'guide' && (
+              <ScanGuideView onBackToDesigner={() => setWorkspaceTab('designer')} />
+            )}
+
+            {/* How It Works, Why Use This Tool, FAQ */}
+            <HomeSections />
           </div>
         )}
 
-        {activeTab === 'templates' && (
-          <TemplatesView onApplyTemplate={handleApplyConfig} />
-        )}
-
-        {activeTab === 'saved' && (
-          <SavedCodesView
-            items={savedItems}
-            onLoadItem={handleApplyConfig}
-            onDeleteItem={handleDeleteSaved}
-            onGoToDesigner={() => setActiveTab('designer')}
-          />
-        )}
-
-        {activeTab === 'guide' && (
-          <ScanGuideView onBackToDesigner={() => setActiveTab('designer')} />
-        )}
+        {page === 'about' && <AboutPage onBackToTool={handleBackToTool} />}
+        {page === 'contact' && <ContactPage onBackToTool={handleBackToTool} />}
+        {page === 'privacy' && <PrivacyPolicyPage onBackToTool={handleBackToTool} />}
+        {page === 'terms' && <TermsPage onBackToTool={handleBackToTool} />}
+        {page === 'disclaimer' && <DisclaimerPage onBackToTool={handleBackToTool} />}
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-auto">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-          <span>
-            QRLoom — QR matrix generation and PNG rendering run entirely in your browser.
-          </span>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setActiveTab('templates')}
-              className="hover:text-slate-900 transition-colors cursor-pointer"
-            >
-              Templates
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('guide')}
-              className="hover:text-slate-900 transition-colors cursor-pointer"
-            >
-              Scanability Guide
-            </button>
-          </div>
-        </div>
-      </footer>
+      {/* Multi-Column Professional Footer */}
+      <Footer onNavigate={navigateTo} />
     </div>
   );
 }
