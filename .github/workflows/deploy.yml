@@ -27,14 +27,41 @@ jobs:
           node-version: '22'
   
 
+      - name: Setup Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
 
       - name: Build static site
         run: npm run build
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Generate live sitemap.xml and robots.txt
+        shell: bash
+        run: |
+          BASE_URL="${{ steps.pages.outputs.base_url }}"
+          BASE_URL="${BASE_URL%/}"
+          TODAY=$(date -u +%Y-%m-%d)
+
+          cat > dist/sitemap.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <url>
+              <loc>${BASE_URL}/</loc>
+              <lastmod>${TODAY}</lastmod>
+              <changefreq>weekly</changefreq>
+              <priority>1.0</priority>
+            </url>
+          </urlset>
+          EOF
+
+          cat > dist/robots.txt <<EOF
+          User-agent: *
+          Allow: /
+
+          Sitemap: ${BASE_URL}/sitemap.xml
+          EOF
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
