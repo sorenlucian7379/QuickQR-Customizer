@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sorenlucian7379.github.io/sitemap.xml
+Sitemap: https://sorenlucian7379.github.io/QuickQR-Customizer/sitemap.xml

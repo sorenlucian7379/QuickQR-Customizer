@@ -25,7 +25,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-  
 
       - name: Setup Pages
         id: pages
@@ -44,24 +43,23 @@ jobs:
           BASE_URL="${BASE_URL%/}"
           TODAY=$(date -u +%Y-%m-%d)
 
-          cat > dist/sitemap.xml <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
-          <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-            <url>
-              <loc>${BASE_URL}/</loc>
-              <lastmod>${TODAY}</lastmod>
-              <changefreq>weekly</changefreq>
-              <priority>1.0</priority>
-            </url>
-          </urlset>
-          EOF
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<?xml-stylesheet type="text/xsl" href="./sitemap.xsl"?>' \
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>weekly</changefreq>' \
+            '    <priority>1.0</priority>' \
+            '  </url>' \
+            '</urlset>' > dist/sitemap.xml
 
-          cat > dist/robots.txt <<EOF
-          User-agent: *
-          Allow: /
-
-          Sitemap: ${BASE_URL}/sitemap.xml
-          EOF
+          printf '%s\n' \
+            'User-agent: *' \
+            'Allow: /' \
+            '' \
+            "Sitemap: ${BASE_URL}/sitemap.xml" > dist/robots.txt
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
