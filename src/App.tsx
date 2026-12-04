@@ -48,22 +48,31 @@ function getInitialTheme(): boolean {
   }
 }
 
-function parseRouteFromHash(): PageRoute {
+const PAGE_ROUTES: PageRoute[] = ['about', 'contact', 'privacy', 'terms', 'disclaimer'];
+
+function getBasePath(): string {
+  const pathWithoutRoute = window.location.pathname
+    .replace(/\/index\.html$/i, '/')
+    .replace(/\/(about|contact|privacy|terms|disclaimer)(\.html)?\/?$/i, '/');
+  return pathWithoutRoute.endsWith('/') ? pathWithoutRoute : `${pathWithoutRoute}/`;
+}
+
+function parseRouteFromLocation(): PageRoute {
   const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  if (
-    hash === 'about' ||
-    hash === 'contact' ||
-    hash === 'privacy' ||
-    hash === 'terms' ||
-    hash === 'disclaimer'
-  ) {
-    return hash;
+  if ((PAGE_ROUTES as string[]).includes(hash)) {
+    return hash as PageRoute;
+  }
+  const match = window.location.pathname
+    .toLowerCase()
+    .match(/\/(about|contact|privacy|terms|disclaimer)(?:\.html)?\/?$/);
+  if (match && (PAGE_ROUTES as string[]).includes(match[1])) {
+    return match[1] as PageRoute;
   }
   return 'home';
 }
 
 export default function App() {
-  const [page, setPage] = useState<PageRoute>(() => parseRouteFromHash());
+  const [page, setPage] = useState<PageRoute>(() => parseRouteFromLocation());
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('designer');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => getInitialTheme());
@@ -93,12 +102,15 @@ export default function App() {
   }, [isDark]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const next = parseRouteFromHash();
-      setPage(next);
+    const syncRoute = () => {
+      setPage(parseRouteFromLocation());
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
+    return () => {
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
+    };
   }, []);
 
   useEffect(() => {
@@ -111,10 +123,12 @@ export default function App() {
 
   const navigateTo = (target: FooterNavTarget) => {
     setMobileMenuOpen(false);
+    const basePath = getBasePath();
+
     if (target === 'how-it-works' || target === 'faq') {
       setPage('home');
       setWorkspaceTab('designer');
-      window.history.replaceState(null, '', '#/');
+      window.history.pushState(null, '', basePath);
       setTimeout(() => {
         const el = document.getElementById(target);
         if (el) {
@@ -125,14 +139,15 @@ export default function App() {
     }
 
     setPage(target);
-    window.location.hash = target === 'home' ? '#/' : `#/${target}`;
+    const nextUrl = target === 'home' ? basePath : `${basePath}${target}`;
+    window.history.pushState(null, '', nextUrl);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToTool = () => {
     setPage('home');
     setWorkspaceTab('designer');
-    window.location.hash = '#/';
+    window.history.pushState(null, '', getBasePath());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

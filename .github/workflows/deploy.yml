@@ -40,6 +40,9 @@ jobs:
         shell: bash
         run: |
           BASE_URL="${{ steps.pages.outputs.base_url }}"
+          if [ -z "$BASE_URL" ]; then
+            BASE_URL="https://sorenlucian7379.github.io/QuickQR-Customizer"
+          fi
           BASE_URL="${BASE_URL%/}"
           TODAY=$(date -u +%Y-%m-%d)
 
@@ -53,6 +56,36 @@ jobs:
             '    <changefreq>weekly</changefreq>' \
             '    <priority>1.0</priority>' \
             '  </url>' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/about</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>monthly</changefreq>' \
+            '    <priority>0.8</priority>' \
+            '  </url>' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/contact</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>monthly</changefreq>' \
+            '    <priority>0.8</priority>' \
+            '  </url>' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/privacy</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>yearly</changefreq>' \
+            '    <priority>0.5</priority>' \
+            '  </url>' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/terms</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>yearly</changefreq>' \
+            '    <priority>0.5</priority>' \
+            '  </url>' \
+            '  <url>' \
+            "    <loc>${BASE_URL}/disclaimer</loc>" \
+            "    <lastmod>${TODAY}</lastmod>" \
+            '    <changefreq>yearly</changefreq>' \
+            '    <priority>0.5</priority>' \
+            '  </url>' \
             '</urlset>' > dist/sitemap.xml
 
           printf '%s\n' \
@@ -60,6 +93,11 @@ jobs:
             'Allow: /' \
             '' \
             "Sitemap: ${BASE_URL}/sitemap.xml" > dist/robots.txt
+
+          test -s dist/sitemap.xml
+          test -s dist/robots.txt
+          test -f dist/about.html
+          test -f dist/contact.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
